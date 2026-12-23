@@ -1,0 +1,9 @@
+work/
+dist/
+*.zip
+*.dds
+*.atf
+*.flatdata
+*.addpack
+*.cfgpack
+__pycache__/
