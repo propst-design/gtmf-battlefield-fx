@@ -1,5 +1,10 @@
 # Battlefield Smoke, Dust & Persistent Scars
 
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE) ![Status: Early WIP](https://img.shields.io/badge/Status-Early%20WIP-orange.svg)
+
+> [!WARNING]
+> **Early Work-in-Progress (WIP):** This mod is in active early development. Expect rough edges, bugs, and frequent changes as features are tested and refined. Please back up any important campaign saves before use and report issues on the [Issues](https://github.com/propst-design/gtmf-battlefield-fx/issues) page.
+
 A 100% cosmetic, Co-op lockstep-safe **data/VFX overhaul** for **Graviteam Tactics: Mius-Front** that auto-merges cleanly alongside **Grounded Blood & Heavy HE Gore Overhaul** (`gore_mod`).
 
 ## What It Changes
