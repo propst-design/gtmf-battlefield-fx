@@ -11,4 +11,4 @@ A 100% cosmetic, Co-op lockstep-safe **data/VFX overhaul** for **Graviteam Tacti
 
 ## Installation
 
-Install directly via **GTMF Mod Manager** (Catalog or drag-and-drop `gtmf-battlefield-fx-v1.0.0.zip`). Automatically 3-way merges with `gore_mod` via `_gtmf_merged`.
+Install directly via **GTMF Mod Manager** (Catalog or drag-and-drop `gtmf-battlefield-fx-v1.0.1.zip`). Automatically 3-way merges with `gore_mod` via `_gtmf_merged`.

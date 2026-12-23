@@ -1,4 +1,4 @@
-"""Automated 7-point verification suite for gtmf_battlefield_fx release zip."""
+"""Automated 9-point verification suite for gtmf_battlefield_fx release zip."""
 import json
 import os
 import struct
@@ -13,7 +13,7 @@ from azcf import parse_azcf
 
 BFX_ROOT = os.path.join(ROOT, 'gtmf_battlefield_fx')
 STAGE_DIR = os.path.join(BFX_ROOT, 'work', 'stage')
-ZIP_PATH = os.path.join(BFX_ROOT, 'dist', 'gtmf-battlefield-fx-v1.0.0.zip')
+ZIP_PATH = os.path.join(BFX_ROOT, 'dist', 'gtmf-battlefield-fx-v1.0.1.zip')
 
 VANILLA_TABS = os.path.join(ROOT, 'data', 'common', 'shared', 'packed_data', 'tabs.flatdata')
 VANILLA_GOS_MISC = os.path.join(ROOT, 'data', 'common', 'shared', 'packed_data', 'gos_misc.flatdata')
@@ -51,12 +51,16 @@ def main():
         assert meta['id'] == 'battlefield_fx' and meta['kind'] == 'addon'
     print('  [PASS] 1. Zip entry & manifest audit')
 
-    # 2. AZP3 CRC & alignment checks
+    # 2. AZP3 CRC, alignment & exact (name, type, loc) key checks
     tabs_bfx = os.path.join(STAGE_DIR, 'shared', 'packed_data', 'tabs_bfx.flatdata')
     tex_bfx = os.path.join(STAGE_DIR, 'shared', 'packed_data', 'tex_bfx.flatdata')
-    crc_azp3_check(tabs_bfx)
-    crc_azp3_check(tex_bfx)
-    print('  [PASS] 2. AZP3 CRC & 4KB alignment check')
+    tinfo = crc_azp3_check(tabs_bfx)
+    xinfo = crc_azp3_check(tex_bfx)
+    tkeys = {(e['name'], e['type'], e['loc']) for e in tinfo['entries']}
+    xkeys = {(e['name'], e['type'], e['loc']) for e in xinfo['entries']}
+    assert tkeys == {('parts', 'config', 'loc_def'), ('sfx', 'config', 'loc_def')}, f'Bad tabs_bfx keys: {tkeys}'
+    assert xkeys == {('trans_bfx_01_dift', 'texture', 'loc_def'), ('bump_bfx_01_norsp', 'texture', 'loc_def')}, f'Bad tex_bfx keys: {xkeys}'
+    print('  [PASS] 2. AZP3 CRC, 4KB alignment & exact loc_def keys check')
 
     # 3. AZCF round-trip & vanilla fmt parity
     v_parts = parse_azcf(extract_by_name(VANILLA_TABS, 'parts', 'config', None))
@@ -132,7 +136,56 @@ def main():
     dk_sfx = diff_keys(v_sfx, m_sfx, 'expl_desc')
     assert not (dk_sfx & gore_blood_keys), f'Overlap with gore_mod in expl_desc: {dk_sfx & gore_blood_keys}'
     print('  [PASS] 7. Zero-conflict 3-way auto-merge check with gore_mod')
-    print('All 7 Battlefield FX verification checks PASSED.')
+
+    # 8. ADVP/ADV/DEC & pgens_desc shape + shader + atlas row coverage compliance
+    v_pdesc_blk = next(b for b in v_parts['blocks'] if b['name'] == 'parts_desc')
+    valid_shaders = {r[1] for r in v_pdesc_blk['rows']}
+    m_pdesc_map = {r[0]: r for r in next(b for b in m_parts['blocks'] if b['name'] == 'parts_desc')['rows']}
+    m_pgens_blk = next(b for b in m_parts['blocks'] if b['name'] == 'pgens_desc')
+    used_rows = set()
+    for pr in m_pdesc_map.values():
+        assert pr[1] in valid_shaders, f'Unknown shader {pr[1]!r} in {pr[0]}'
+        if pr[3] == 'bfx_01_dift':
+            used_rows.add(round(pr[7][1] * 4))
+    assert used_rows == {0, 1, 2, 3}, f'Not all 4 atlas rows of bfx_01_dift are used: {used_rows}'
+    for g in m_pgens_blk['rows']:
+        if g[0].startswith('bfx_'):
+            ext_p = bool(g[1])
+            shape4 = g[2].to_bytes(4, 'little')
+            pname = g[6]
+            assert pname in m_pdesc_map, f'Missing part {pname} for gen {g[0]}'
+            pr = m_pdesc_map[pname]
+            sim4 = pr[24].to_bytes(4, 'little')
+            if sim4 == b'ADVP':
+                assert ext_p and shape4 in (b'EDIR', b'EDI0', b'EDI1'), \
+                    f'ADVP rule violation on {g[0]} -> {pname}: ext={ext_p} shape={shape4}'
+                assert (pr[12][0] >> 24) == 0xFF, f'ADVP {pname} must have opaque c1[0]'
+            elif sim4 == b'DEC\x00':
+                assert shape4 == b'PLAN', f'DEC {g[0]} must use PLAN shape, got {shape4}'
+            elif sim4 in (b'ADV\x00', b'ADVW'):
+                assert shape4 in (b'SMKF', b'VEL1', b'GBST', b'SMK\x00', b'SCR\x00'), \
+                    f'Unexpected shape {shape4} for ADV/ADVW gen {g[0]}'
+    print('  [PASS] 8. ADVP/ADV/DEC shape, shader & all-4-atlas-row coverage compliance')
+
+    # 9. expl_desc vec_scale.x effective size calibration
+    m_expl_blk = next(b for b in m_sfx['blocks'] if b['name'] == 'expl_desc')
+    gen_to_part = {g[0]: g[6] for g in m_pgens_blk['rows']}
+    for er in m_expl_blk['rows']:
+        vsc = float(er[9][0])
+        for slot in er[1:9]:
+            if not slot:
+                continue
+            for tok in slot.split('+'):
+                if tok.startswith('bfx_'):
+                    pname = gen_to_part[tok]
+                    pr = m_pdesc_map[pname]
+                    eff_end = max(pr[10][0], pr[10][2]) * vsc
+                    if pname.startswith('round_bfx_'):
+                        assert eff_end <= 9.0, f'Runaway scorch scale {eff_end:.2f}m on {er[0]}.{tok}'
+                    elif pname == 'bfx_lingering_smoke':
+                        assert eff_end <= 14.0, f'Runaway smoke scale {eff_end:.2f}m on {er[0]}.{tok}'
+    print('  [PASS] 9. expl_desc vec_scale.x effective size calibration')
+    print('All 9 Battlefield FX verification checks PASSED.')
 
 
 if __name__ == '__main__':
