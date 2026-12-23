@@ -1,0 +1,15 @@
+Battlefield Smoke, Dust & Persistent Scars - Credits and license scope
+======================================================================
+
+ORIGINAL WORK (MIT License)
+The scripts and the effect textures (trans_bfx_01_dift, bump_bfx_01_norsp)
+are by propst-design, MIT License:
+  https://github.com/propst-design/gtmf-battlefield-fx
+
+GRAVITEAM CONTENT (NOT covered by the MIT License)
+The release also contains modified versions of the Graviteam Tactics:
+Mius-Front effects tables (parts, sfx), included only so the mod can work.
+The underlying game content belongs to Graviteam. This mod grants no
+rights to reuse it.
+
+Community mod, not affiliated with or endorsed by Graviteam.

@@ -16,4 +16,12 @@ A 100% cosmetic, Co-op lockstep-safe **data/VFX overhaul** for **Graviteam Tacti
 
 ## Installation
 
-Install directly via **GTMF Mod Manager** (Catalog or drag-and-drop `gtmf-battlefield-fx-v1.0.1.zip`). Automatically 3-way merges with `gore_mod` via `_gtmf_merged`.
+Install directly via **GTMF Mod Manager** (Catalog or drag-and-drop `gtmf-battlefield-fx-v1.0.2.zip`). Automatically 3-way merges with `gore_mod` via `_gtmf_merged`.
+
+## License
+
+The scripts and effect textures are open source under the [MIT License](LICENSE).
+
+The release also contains modified versions of Graviteam's own effects tables. **The MIT License does not cover that content.** It belongs to Graviteam, and this mod grants no rights to reuse it. See [CREDITS.txt](CREDITS.txt), which also ships inside the release zip.
+
+Community mod, not affiliated with or endorsed by Graviteam.

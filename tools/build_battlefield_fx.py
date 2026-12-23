@@ -14,7 +14,7 @@ import subprocess
 import sys
 import zipfile
 
-MOD_VERSION = 'v1.0.1'
+MOD_VERSION = 'v1.0.2'
 MOD_VERSION_NUM = 101
 MOD_AUTHOR = 'propst-design'
 MOD_NAME = 'Battlefield Smoke, Dust & Persistent Scars'
@@ -300,6 +300,9 @@ def main():
         f.write(build_desc_addpack())
     import shutil
     shutil.copy2(os.path.join(BFX_ROOT, 'gtmf_mod.json'), os.path.join(STAGE_DIR, 'gtmf_mod.json'))
+
+    # License scope: must ship in every release (copy2 raises if it is missing)
+    shutil.copy2(os.path.join(BFX_ROOT, 'CREDITS.txt'), os.path.join(STAGE_DIR, 'CREDITS.txt'))
 
     # 4. Pack release zip
     zip_path = os.path.join(DIST_DIR, f'gtmf-battlefield-fx-{MOD_VERSION}.zip')
