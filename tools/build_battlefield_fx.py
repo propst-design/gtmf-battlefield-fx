@@ -14,8 +14,8 @@ import subprocess
 import sys
 import zipfile
 
-MOD_VERSION = 'v1.0.2'
-MOD_VERSION_NUM = 101
+MOD_VERSION = 'v1.1.0'
+MOD_VERSION_NUM = 110
 MOD_AUTHOR = 'propst-design'
 MOD_NAME = 'Battlefield Smoke, Dust & Persistent Scars'
 
@@ -112,9 +112,12 @@ def build_parts_cfgpack() -> bytes:
     tune_part('smoke_flam', life_s=18.0,  sz0=[1.00, 1.00, 0.0, 0.0], sz1=[9.5, 9.5, 0.0, 0.0],
               c0=0xe8322c28, c1_1=0xc0463e38)
 
-    # Richer cannon muzzle flash & signal flare glow
+    # Richer cannon muzzle flash, signal flare glow & armor-hit sparks/smoke
     tune_part('flash_shot_gun', life_s=0.34, sz0=[0.58, 0.58, 0.0, 0.0], sz1=[2.50, 2.50, 0.0, 0.0])
     tune_part('ext_signal',     life_s=6.5)
+    tune_part('spark_hit',      life_s=0.38, sz0=[0.35, 0.35, 0.0, 0.0], sz1=[3.10, 3.10, 0.0, 0.0])
+    tune_part('spark_hit_sm',   life_s=0.30, sz0=[0.24, 0.24, 0.0, 0.0], sz1=[0.85, 0.85, 0.0, 0.0])
+    tune_part('smoke_hit_sm',   life_s=11.0, sz1=[6.20, 6.20, 0.0, 0.0])
 
     # 2. New Battlefield FX particles (using ONLY verified gos_misc meshes & valid shaders!)
     new_parts = [
@@ -132,7 +135,13 @@ def build_parts_cfgpack() -> bytes:
          [0xc858524c, 0, 0, 0], [0x00645e58, 0xa846403c, 0, 0],
          [38.0, 0.35, 0.10, 1.5], 0.20, 1.0, 4.0, *F4102, False, 0.0, 0.0, fourcc_u32('ADVW'), False, -1.0],
 
-        # Persistent charred blast scorch scars (full-battle 3600s DEC decals)
+        # Persistent charred blast scorch scars (full-battle 2400..3600s DEC decals)
+        ['round_bfx_scorch_low', 'sh_dirt_rnd', 'sfx_03b', 'bfx_01_dift', 'bfx_01_norsp', 5,
+         [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.25, 0.25], PAD,
+         [1.20, 0.0, 1.20, 0.0], [2.10, 0.0, 2.10, 0.0],
+         [0xdce0e0e0, 0, 0, 0], [0x00808080, 0xc8b4b4b4, 0, 0],
+         [2400.0, 0.5, 0.10, 2.0], 0.25, 1.0, 4.0, *F4102, False, 3.5, 0.0, fourcc_u32('DEC'), False, -1.0],
+
         ['round_bfx_scorch_med', 'sh_dirt_rnd', 'sfx_03b', 'bfx_01_dift', 'bfx_01_norsp', 5,
          [0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.25, 0.25], PAD,
          [2.10, 0.0, 2.10, 0.0], [3.40, 0.0, 3.40, 0.0],
@@ -191,6 +200,7 @@ def build_parts_cfgpack() -> bytes:
     ])
 
     wint_scars = [
+        ('round_bfx_scorch_low',  [0.0, 0.0,  0.25, 0.25], [1.20, 0.0, 1.20, 0.0], [2.10, 0.0, 2.10, 0.0], 0.5),
         ('round_bfx_scorch_med',  [0.0, 0.0,  0.25, 0.25], [2.10, 0.0, 2.10, 0.0], [3.40, 0.0, 3.40, 0.0], 0.6),
         ('round_bfx_scorch_hi',   [0.0, 0.0,  0.25, 0.25], [3.00, 0.0, 3.00, 0.0], [4.80, 0.0, 4.80, 0.0], 0.6),
         ('round_bfx_scorch_uhi',  [0.0, 0.0,  0.25, 0.25], [2.90, 0.0, 2.90, 0.0], [4.60, 0.0, 4.60, 0.0], 0.6),
@@ -210,6 +220,7 @@ def build_parts_cfgpack() -> bytes:
     new_gens = [
         ['bfx_burn_embers',         False, fourcc_u32('SMKF'), -1.0, True, 14.0, 'bfx_burn_ember',      False],
         ['bfx_lingering_smoke_gen', False, fourcc_u32('VEL1'), -1.0, True, 3.0,  'bfx_lingering_smoke', False],
+        ['bfx_scorch_low',          False, fourcc_u32('PLAN'), -1.0, True, 1.0,  'round_bfx_scorch_low',  False],
         ['bfx_scorch_med',          False, fourcc_u32('PLAN'), -1.0, True, 1.0,  'round_bfx_scorch_med',  False],
         ['bfx_scorch_hi',   False, fourcc_u32('PLAN'), -1.0, True, 1.0,  'round_bfx_scorch_hi',   False],
         ['bfx_scorch_uhi',  False, fourcc_u32('PLAN'), -1.0, True, 1.0,  'round_bfx_scorch_uhi',  False],
@@ -238,6 +249,7 @@ def build_sfx_cfgpack() -> bytes:
         upsert_row(expl['rows'], r)
 
     # Chain persistent scorch decals onto slot 8 (scr_expl / ground decal slot)
+    chain_slot('dirt_low', 8, 'bfx_scorch_low')
     for en in ('dirt_med', 'stone_med'):
         chain_slot(en, 8, 'bfx_scorch_med')
     for en in ('dirt_hi', 'stone_hi'):

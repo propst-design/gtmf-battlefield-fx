@@ -13,7 +13,7 @@ from azcf import parse_azcf
 
 BFX_ROOT = os.path.join(ROOT, 'gtmf_battlefield_fx')
 STAGE_DIR = os.path.join(BFX_ROOT, 'work', 'stage')
-ZIP_PATH = os.path.join(BFX_ROOT, 'dist', 'gtmf-battlefield-fx-v1.0.2.zip')
+ZIP_PATH = os.path.join(BFX_ROOT, 'dist', 'gtmf-battlefield-fx-v1.1.0.zip')
 
 VANILLA_TABS = os.path.join(ROOT, 'data', 'common', 'shared', 'packed_data', 'tabs.flatdata')
 VANILLA_GOS_MISC = os.path.join(ROOT, 'data', 'common', 'shared', 'packed_data', 'gos_misc.flatdata')

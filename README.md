@@ -11,12 +11,13 @@ A 100% cosmetic, Co-op lockstep-safe **data/VFX overhaul** for **Graviteam Tacti
 
 - **Lingering Muzzle-Blast Dust & Propellant Smoke**: Medium and heavy cannons kick up richer, longer-lasting steppe dust and muzzle smoke (`dust_shot`, `smoke_shotb`, `scr_shot`).
 - **Towering Burning-Wreck Plumes & Embers**: Burning vehicles emit taller, darker oil-smoke columns (`smoke_burn`, `smoke_flam`) with rising hot ember sparks (`bfx_burn_embers`).
-- **Persistent Battlefield Scorch Scars**: Medium, heavy, and bomb/155mm impacts leave organic charred blast soot & crater scorch decals (`3600s` full-battle persistence) calibrated for both summer earth and winter snow.
+- **Persistent Battlefield Scorch Scars**: Light/mortar, medium, heavy, and bomb/155mm impacts leave organic charred blast soot & crater scorch decals (`40–60 min` full-battle persistence) calibrated for both summer earth and winter snow.
+- **Armor-Hit & Ricochet Polish**: Crisper metallic spark bursts and lingering propellant/impact smoke wisps on vehicle armor hits.
 - **Atmospheric Night Illumination**: Warmer, slightly longer-lasting muzzle flashes and signal flare glow.
 
 ## Installation
 
-Install directly via **GTMF Mod Manager** (Catalog or drag-and-drop `gtmf-battlefield-fx-v1.0.2.zip`). Automatically 3-way merges with `gore_mod` via `_gtmf_merged`.
+Install directly via **GTMF Mod Manager** (Catalog or drag-and-drop `gtmf-battlefield-fx-v1.1.0.zip`). Automatically 3-way merges with `gore_mod` via `_gtmf_merged`.
 
 ## License
 
